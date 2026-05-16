@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TF_Bart_Infer — Transkrip & Ringkasan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="topbar"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo">ai</div>
+      <div class="brand-text">
+        <h1>TF_Bart_Infer</h1>
+        <p>Whisper + (BART-EN / BART-ID) + Diarization</p>
+      </div>
+    </div>
+    <nav class="nav-actions">
+      <a href="#tentang" class="ghost-btn">Tentang</a>
+      <a href="https://#" class="ghost-btn" target="_blank" rel="noopener">Dokumentasi</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="upload">Unggah Audio</button>
+        <button class="tab-btn" data-tab="record">Rekam Audio</button>
+      </div>
+
+      <!-- ========== TAB: UPLOAD ========== -->
+      <div class="tab-content active" id="tab-upload">
+        <form id="uploadForm" class="form" action="/upload-audio/" method="post" enctype="multipart/form-data">
+          <div id="dropzone" class="dropzone" tabindex="0">
+            <div class="dz-icon">⬆</div>
+            <div class="dz-text">
+              <strong>Tarik & jatuhkan</strong> file audio ke sini,<br/>
+              atau klik untuk memilih.
+              <div class="hint">Format umum didukung (wav, mp3, m4a, webm, dll). FFmpeg diperlukan untuk non-WAV.</div>
+            </div>
+            <input id="fileInput" type="file" name="file" accept="audio/*" hidden />
+          </div>
+
+          <div id="fileInfo" class="file-info hidden">
+            <div><span>Nama:</span><code id="fiName">–</code></div>
+            <div><span>Ukuran:</span><code id="fiSize">–</code></div>
+          </div>
+
+          <div class="form-grid">
+            <label class="switch">
+              <input type="checkbox" checked disabled />
+              <span>VAD (Silero) aktif di server</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" checked disabled />
+              <span>Diarization fallback aktif</span>
+            </label>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="primary">Proses Audio</button>
+            <button type="button" id="clearUpload" class="ghost">Bersihkan</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ========== TAB: RECORD ========== -->
+      <div class="tab-content" id="tab-record">
+        <div class="recorder">
+          <div class="rec-panel">
+            <div class="rec-indicator" id="recDot"></div>
+            <div class="rec-time" id="recTimer">00:00</div>
+          </div>
+          <div class="rec-visual" id="recViz" aria-hidden="true">
+            <div></div><div></div><div></div><div></div><div></div>
+            <div></div><div></div><div></div><div></div><div></div>
+          </div>
+          <div class="actions">
+            <button id="btnRec" class="primary">Mulai Rekam</button>
+            <button id="btnStop" class="ghost" disabled>Stop & Kirim</button>
+          </div>
+          <p class="hint">Rekaman browser disimpan sementara (WebM/Opus). Server akan mengonversi & memproses.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ABOUT ========== -->
+    <section id="tentang" class="panel about">
+      <h2>Tentang Aplikasi</h2>
+      <p>
+        <strong>TF_Bart_Infer</strong> adalah sistem end-to-end untuk <em>speech-to-summary</em>.
+        Pipeline: preprocessing audio (normalisasi, <abbr title="Voice Activity Detection">VAD</abbr>),
+        ASR (<em>faster-whisper</em>), diarization (fallback ECAPA-TDNN + spectral clustering),
+        lalu ringkasan (BART-EN / BART-ID) dengan chunking cerdas. UI mendukung unggah file
+        dan rekam langsung dari browser.
+      </p>
+      <ul class="about-list">
+        <li>⚡ Cepat & ringan (VRAM 6–8 GB untuk model rekomendasi)</li>
+        <li>🗣️ Diarization fallback tanpa ketergantungan berat</li>
+        <li>📝 Output ringkasan singkat + opsi bullet di halaman hasil</li>
+        <li>🧩 Arsitektur fleksibel – mudah menambah model LLM polishing</li>
+      </ul>
+      <p class="muted">Catatan: Kualitas ringkasan dipengaruhi kualitas ASR dan domain percakapan.</p>
+    </section>
+  </main>
+
+  <!-- ========== LOADING OVERLAY ========== -->
+  <div id="loading" class="loading hidden" aria-live="polite" aria-busy="true">
+    <div class="loading-bar"></div>
+    <div class="loading-dialog">
+      <div class="spinner"></div>
+      <p>Memproses audio: normalisasi → VAD → transkripsi → diarization → ringkasan…</p>
+      <p class="muted">Jangan tutup halaman. Untuk audio panjang proses bisa lebih lama.</p>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">Aktifkan JavaScript untuk pengalaman terbaik.</div>
+  </noscript>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

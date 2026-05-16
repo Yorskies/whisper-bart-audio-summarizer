@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hasil — TF_Bart_Infer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/style2.css" />
+</head>
+<body>
+  <div class="topbar"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo">ai</div>
+      <div class="brand-text">
+        <h1>TF_Bart_Infer</h1>
+        <p>Hasil Transkripsi & Ringkasan</p>
+      </div>
+    </div>
+    <nav class="nav-actions">
+      <a href="/" class="ghost-btn">← Kembali</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- META -->
+    <section class="panel" aria-labelledby="metaTitle">
+      <h2 id="metaTitle">Ringkasan Hasil</h2>
+      <div class="file-info" role="group" aria-label="ringkasan-meta">
+        <div><span>Bahasa terdeteksi</span></div>
+        <div><code>{{ lang }}</code></div>
+
+        <div><span>Jumlah segmen</span></div>
+        <div><code>{{ segments|length }}</code></div>
+
+        <div><span>Pipeline</span></div>
+        <div class="muted">
+          Normalisasi → VAD Silero
+          {% if segments and (segments[0].speaker is defined and segments[0].speaker) %} → Diarization{% endif %}
+          → Whisper → BART{% if summary_refined is defined and summary_refined %} → LLM Refiner{% endif %}
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section class="panel" aria-labelledby="sumTitle">
+      <div class="panel-head">
+        <h2 id="sumTitle">Ringkasan</h2>
+        <div class="actions">
+          <button class="ghost" id="copySummary">Salin Ringkasan</button>
+        </div>
+      </div>
+
+      <div class="file-info">
+        <div><span>Teks</span></div>
+        <div id="summaryRaw"><p>{{ summary_raw }}</p></div>
+
+        <div><span>Poin-poin</span></div>
+        <div id="summaryBullets">
+          <ul class="bullets">
+            {% for line in summary_bullets.split('\n') if line.strip() %}
+              <li>{{ line.lstrip('- ').strip() }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSCRIPT -->
+    <section class="panel" aria-labelledby="trTitle">
+      <div class="panel-head">
+        <h2 id="trTitle">Transkrip (segmen)</h2>
+        <div class="actions">
+          <button class="ghost" id="copyTranscript">Salin Transkrip</button>
+        </div>
+      </div>
+
+      <p class="hint">Klik & salin teks bila perlu. Timestamp dalam detik.</p>
+
+      <div id="transcriptBox" class="transcript">
+        {% for s in segments %}
+          <div class="seg-row">
+            <span class="pill">
+              {{ s.speaker | default('SPK_1', true) }}
+            </span>
+            <span class="time">
+              [{{ '%.2f'|format(s.start) }}–{{ '%.2f'|format(s.end) }}]
+            </span>
+            <span class="seg-text">{{ s.text }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ACTIONS -->
+    <section class="panel" aria-label="aksi-lanjutan">
+      <div class="row-actions">
+        <a href="/" class="ghost-btn">← Proses Audio Lain</a>
+      </div>
+      <p class="muted note">Catatan: Akurasi ringkasan dipengaruhi kualitas transkripsi & domain percakapan.</p>
+    </section>
+
+  </main>
+
+  <!-- Loading overlay (opsional: bisa kamu trigger via JS) -->
+  <div id="loading" class="loading hidden" aria-live="polite" aria-busy="true">
+    <div class="loading-bar"></div>
+    <div class="loading-dialog">
+      <div class="spinner"></div>
+      <p>Memproses…</p>
+      <p class="muted">Jangan tutup halaman.</p>
+    </div>
+  </div>
+
+  <script src="/static/app2.js"></script>
+</body>
+</html>

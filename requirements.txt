@@ -1,0 +1,51 @@
+# ======================
+# Web framework & util
+# ======================
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9     # upload file
+jinja2>=3.1.3
+
+# ======================
+# Audio I/O & DSP
+# ======================
+pydub>=0.25.1               # butuh ffmpeg di PATH
+soundfile>=0.12.1           # fallback loader (libsndfile wheel)
+
+# ======================
+# ASR (faster-whisper / CTranslate2)
+# ======================
+faster-whisper>=1.0.0
+ctranslate2>=4.4            # biasanya ter- install via faster-whisper, pin untuk aman
+
+# ======================
+# Summarization (Hugging Face)
+# ======================
+transformers>=4.40,<4.57    # kompatibel dengan pipeline & BART yang kita pakai
+huggingface-hub>=0.34.0,<1.0
+sentencepiece>=0.2.0        # beberapa tokenizer Indo butuh ini
+sacremoses>=0.0.53          # aman untuk beberapa tokenizer (opsional tapi disarankan)
+
+# ======================
+# Diarization (fallback, ringan)
+# ======================
+speechbrain==0.5.16         # versi ini stabil & ringan untuk embedding speaker
+spectralcluster==0.2.4      # clustering speaker
+
+# ======================
+# VAD (Silero)
+# ======================
+silero-vad>=5.0.2           # untuk from silero_vad import ...
+
+# ======================
+# Config & env
+# ======================
+pydantic>=2.7
+pydantic-settings>=2.2
+python-dotenv>=1.0
+
+# ======================
+# Utils / runtime
+# ======================
+numpy>=1.24,<3.0
+tqdm>=4.66
